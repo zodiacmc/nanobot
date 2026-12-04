@@ -1,88 +1,118 @@
+# ── 项目元数据（PEP 621）─────────────────────────────────────────────
 [project]
-name = "nanobot-ai"
-version = "0.4.2"
-description = "A lightweight personal AI assistant framework"
-readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.11"
-license = {text = "MIT"}
-authors = [
-    {name = "Xubin Ren"},
-    {name = "the nanobot contributors"}
+name = "nanobot-ai"                                # PyPI 发布名；实际导入包名为 nanobot
+version = "0.4.2"                                  # 当前版本号（语义化版本）
+description = "A lightweight personal AI assistant framework"  # 一句话项目描述
+readme = { file = "README.md", content-type = "text/markdown" } # 长描述取自 README.md
+requires-python = ">=3.11"                         # 要求 Python 3.11 及以上
+license = {text = "MIT"}                           # 许可证：MIT（旧式写法）
+authors = [                                        # 作者列表
+    {name = "Xubin Ren"},                          # 主要作者
+    {name = "the nanobot contributors"}            # 贡献者群体
 ]
-keywords = ["ai", "agent", "chatbot"]
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
+keywords = ["ai", "agent", "chatbot"]              # PyPI 搜索关键词
+classifiers = [                                    # PyPI 分类标签（trove classifiers）
+    "Development Status :: 3 - Alpha",             # 开发阶段：Alpha
+    "Intended Audience :: Developers",            # 目标受众：开发者
+    "License :: OSI Approved :: MIT License",      # 许可证分类
+    "Programming Language :: Python :: 3.11",       # 支持 Python 3.11
+    "Programming Language :: Python :: 3.12",       # 支持 Python 3.12
 ]
-license-files = [
+license-files = [                                  # 随包分发的许可证文件（PEP 639）
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md",
+    "THIRD_PARTY_NOTICES.md",                      # 第三方声明
 ]
 
+# ── 运行时依赖 ───────────────────────────────────────────────────────
 dependencies = [
-    "typer>=0.20.0,<1.0.0",
-    "anthropic>=0.100.0,<1.0.0",
-    "pydantic>=2.12.0,<3.0.0",
-    "pydantic-settings>=2.12.0,<3.0.0",
+    # ── CLI 与配置 ────────────────────────────────────────────────────
+    "typer>=0.20.0,<1.0.0",                        # CLI 框架（类型驱动，基于 click）
+    "pydantic>=2.12.0,<3.0.0",                     # 数据校验 / 序列化核心
+    "pydantic-settings>=2.12.0,<3.0.0",            # 从环境变量 / 文件读取 pydantic 配置
+
+    # ── LLM 提供商 ───────────────────────────────────────────────────
+    "anthropic>=0.100.0,<1.0.0",                   # Anthropic SDK
+    "openai>=2.8.0",                               # OpenAI SDK（也用于兼容端点）
+    "tiktoken>=0.12.0,<1.0.0",                     # OpenAI 分词器（token 计数）
+    "jinja2>=3.1.0,<4.0.0",                        # 模板引擎（提示词渲染）
+
+    # ── 网络 / 实时通信 ──────────────────────────────────────────────
     # Feishu's lark-oapi currently requires websockets<16; core supports 15 and 16.
-    "websockets>=15.0,<17.0",
-    "httpx[socks]>=0.28.0,<1.0.0",
-    "aiohttp>=3.14.3,<4.0.0",
-    "yarl>=1.17.0,<2.0.0",
-    "cryptography>=46.0.0",
-    "sigstore==4.5.0",
-    "ddgs>=9.16.1,<10.0.0",
-    "oauth-cli-kit>=0.1.6,<1.0.0",
-    "loguru>=0.7.3,<1.0.0",
-    "readability-lxml>=0.8.4,<1.0.0",
-    "lxml-html-clean>=0.4.0,<1.0.0",
-    "rich>=14.0.0,<15.0.0",
-    "markdown-it-py>=3.0.0,<5.0.0",
-    "qrcode[pil]>=8.0",
-    "pillow>=13.0.0,<14.0.0",
-    "croniter>=6.0.0,<7.0.0",
-    "prompt-toolkit>=3.0.52,<4.0.0",
-    "setproctitle>=1.3.7,<2.0.0; sys_platform != 'win32'",
-    "questionary>=2.1.1,<3.0.0",
-    "mcp>=1.26.0,<2.0.0",
+    # 飞书 lark-oapi 目前要求 websockets<16；核心同时支持 15 和 16
+    "websockets>=15.0,<17.0",                      # WebSocket（飞书长连接、WebUI 推送）
+    "httpx[socks]>=0.28.0,<1.0.0",                 # 异步 HTTP，socks 额外支持代理
+    "aiohttp>=3.14.3,<4.0.0",                      # 异步 HTTP 客户端 / 服务器
+    "yarl>=1.17.0,<2.0.0",                         # URL 处理库（aiohttp 依赖）
+
+    # ── 安全与签名 ───────────────────────────────────────────────────
+    "cryptography>=46.0.0",                        # 加密原语（TLS、密钥、签名）
+    "sigstore==4.5.0",                             # 软件供应链签名验证（固定版本）
+
+    # ── 搜索 / 网页内容 ──────────────────────────────────────────────
+    "ddgs>=9.16.1,<10.0.0",                        # DuckDuckGo 搜索封装
+    "readability-lxml>=0.8.4,<1.0.0",              # 网页正文提取
+    "lxml-html-clean>=0.4.0,<1.0.0",               # HTML 清洗
+
+    # ── 认证 / 日志 ──────────────────────────────────────────────────
+    "oauth-cli-kit>=0.1.6,<1.0.0",                 # CLI OAuth 登录流程
+    "loguru>=0.7.3,<1.0.0",                        # 日志库
+
+    # ── 终端 UI ─────────────────────────────────────────────────────
+    "rich>=14.0.0,<15.0.0",                        # 终端富文本渲染
+    "markdown-it-py>=3.0.0,<5.0.0",                # Markdown 解析
+    "qrcode[pil]>=8.0",                            # 终端 / 图片二维码生成
+    "pillow>=13.0.0,<14.0.0",                      # 图像处理（qrcode[pil] 依赖）
+    "prompt-toolkit>=3.0.52,<4.0.0",               # 交互式命令行输入
+    "questionary>=2.1.1,<3.0.0",                   # 交互式选择 / 确认提示
+    # setproctitle 在 Windows 上不可用，仅非 win32 平台安装
+    "setproctitle>=1.3.7,<2.0.0; sys_platform != 'win32'",  # 设置进程标题
+
+    # ── 定时任务 ────────────────────────────────────────────────────
+    "croniter>=6.0.0,<7.0.0",                      # cron 表达式解析
+
+    # ── 协议 / 校验 ─────────────────────────────────────────────────
+    "mcp>=1.26.0,<2.0.0",                          # Model Context Protocol SDK
     # 4.21 fixes recursive enum equality for booleans versus 0/1.
-    "jsonschema>=4.21.0,<5.0.0",
-    "referencing>=0.30.0,<1.0.0",
-    "regex>=2024.11.6",
-    "json-repair>=0.57.0,<1.0.0",
-    "chardet>=3.0.2,<6.0.0",
-    "openai>=2.8.0",
-    "tiktoken>=0.12.0,<1.0.0",
-    "jinja2>=3.1.0,<4.0.0",
-    "dulwich>=1.2.20,<2.0.0",
-    "rapidfuzz>=3.14.6,<4.0.0",
-    "pyyaml>=6.0,<7.0.0",
-    "filelock>=3.25.2",
-    "watchfiles>=1.1.1,<2.0.0",
-    "packaging>=24.0",
-    "tzdata>=2025.2",
-    "tzlocal>=5.3.1,<6.0.0",
-    "defusedxml>=0.7.1,<1.0.0",
-    "pypdf>=6.21.3,<7.0.0",
-    "python-docx>=1.1.0,<2.0.0",
-    "openpyxl>=3.1.0,<4.0.0",
-    "python-pptx>=1.0.0,<2.0.0",
+    # 4.21 修复了布尔值与 0/1 的递归枚举相等比较问题
+    "jsonschema>=4.21.0,<5.0.0",                   # JSON Schema 校验
+    "referencing>=0.30.0,<1.0.0",                  # jsonschema 的引用解析
+    "regex>=2024.11.6",                            # 增强正则引擎
+    "json-repair>=0.57.0,<1.0.0",                  # 修复 LLM 输出的非法 JSON
+    "chardet>=3.0.2,<6.0.0",                       # 字符编码检测
+    "defusedxml>=0.7.1,<1.0.0",                    # 防 XML 注入的安全解析
+
+    # ── 代码执行 / 版本控制 ──────────────────────────────────────────
+    "dulwich>=1.2.20,<2.0.0",                      # 纯 Python Git 实现
+    "rapidfuzz>=3.14.6,<4.0.0",                    # 模糊字符串匹配
+
+    # ── 系统工具 ────────────────────────────────────────────────────
+    "pyyaml>=6.0,<7.0.0",                          # YAML 解析
+    "filelock>=3.25.2",                            # 跨进程文件锁
+    "watchfiles>=1.1.1,<2.0.0",                    # 文件变更监听（热重载）
+    "packaging>=24.0",                             # 版本号解析与比较
+    "tzdata>=2025.2",                              # 时区数据库（Windows 必需）
+    "tzlocal>=5.3.1,<6.0.0",                       # 本地时区检测
+
+    # ── 文档解析 ────────────────────────────────────────────────────
+    "pypdf>=6.21.3,<7.0.0",                        # PDF 文本提取
+    "python-docx>=1.1.0,<2.0.0",                   # Word 文档读取
+    "openpyxl>=3.1.0,<4.0.0",                      # Excel 读取
+    "python-pptx>=1.0.0,<2.0.0",                   # PPT 读取
 ]
 
+# ── 可选依赖（extras）────────────────────────────────────────────────
 [project.optional-dependencies]
 # Keep this empty extra so older updaters can preserve recorded installations.
+# 保留空的 api extra，让旧版更新器能继续识别已记录的安装
 api = []
-azure = [
-    "azure-identity>=1.19.0,<2.0.0",
+azure = [                                          # 微软 Azure 模型接入
+    "azure-identity>=1.19.0,<2.0.0",              # Azure 身份认证
 ]
-bedrock = [
+bedrock = [                                        # AWS Bedrock 模型接入
     "boto3>=1.43.0",
     "botocore>=1.43.0,<2.0.0",
 ]
-documents = [
+documents = [                                      # 兼容用 extra：v0.2.3 起文档解析已内置
     # Compatibility extra: document readers are bundled since v0.2.3.
     "defusedxml>=0.7.1,<1.0.0",
     "pypdf>=6.21.3,<7.0.0",
@@ -90,124 +120,132 @@ documents = [
     "openpyxl>=3.1.0,<4.0.0",
     "python-pptx>=1.0.0,<2.0.0",
 ]
-langfuse = [
+langfuse = [                                       # Langfuse 可观测性 / 追踪
     "langfuse>=4.7.0,<5.0.0",
 ]
-pdf = [
+pdf = [                                            # 兼容用 extra：v0.2.3 起 PDF 已内置
     # Compatibility extra: PDF reading is bundled since v0.2.3.
     "pypdf>=6.21.3,<7.0.0",
 ]
-olostep = [
+olostep = [                                        # Olostep 服务，仅 Python < 3.14
     "olostep>=0.1.0; python_version < '3.14'",
 ]
-dev = [
-    "hatchling",
-    "pytest>=9.0.0,<10.0.0",
-    "pytest-asyncio>=1.3.0,<2.0.0",
-    "aiohttp>=3.9.0,<4.0.0",
-    "pytest-cov>=6.0.0,<7.0.0",
+dev = [                                            # 开发 / 测试依赖
+    "hatchling",                                   # 构建后端
+    "pytest>=9.0.0,<10.0.0",                       # 测试框架
+    "pytest-asyncio>=1.3.0,<2.0.0",                # pytest 异步支持
+    "aiohttp>=3.9.0,<4.0.0",                       # 测试用 HTTP 服务器
+    "pytest-cov>=6.0.0,<7.0.0",                    # 覆盖率插件
     # Empty subprocess data crashes combine: https://github.com/coveragepy/coveragepy/issues/2356
+    # 7.17.1 空子进程数据会导致 combine 崩溃，故排除该版本
     "coverage!=7.17.1",
-    "pytest-xdist>=3.8.0,<4.0.0",
-    "virtualenv>=20.35.4,<21.0.0",
-    "ruff>=0.1.0",
-    "basedpyright>=1.39.0,<2.0.0",
-    "types-jsonschema>=4.20.0,<5.0.0",
-    "types-regex>=2024.11.6",
-    "setproctitle>=1.3.7,<2.0.0",
-    "pymupdf>=1.25.0",
-    "pypdf>=6.21.3,<7.0.0",
-    "python-docx>=1.1.0,<2.0.0",
-    "openpyxl>=3.1.0,<4.0.0",
-    "python-pptx>=1.0.0,<2.0.0",
-    "python-socketio>=5.16.0,<6.0.0",
-    "msgpack>=1.1.0,<2.0.0",
+    "pytest-xdist>=3.8.0,<4.0.0",                  # 并行测试
+    "virtualenv>=20.35.4,<21.0.0",                 # 虚拟环境
+    "ruff>=0.1.0",                                 # linter / 格式化工具
+    "basedpyright>=1.39.0,<2.0.0",                 # 类型检查（strict 模式）
+    "types-jsonschema>=4.20.0,<5.0.0",             # 类型存根
+    "types-regex>=2024.11.6",                      # 类型存根
+    "setproctitle>=1.3.7,<2.0.0",                  # 进程标题（测试用）
+    "pymupdf>=1.25.0",                             # PDF 渲染测试
+    "pypdf>=6.21.3,<7.0.0",                        # 文档解析测试
+    "python-docx>=1.1.0,<2.0.0",                   # 文档解析测试
+    "openpyxl>=3.1.0,<4.0.0",                      # 文档解析测试
+    "python-pptx>=1.0.0,<2.0.0",                   # 文档解析测试
+    "python-socketio>=5.16.0,<6.0.0",              # WebUI Socket.IO 测试
+    "msgpack>=1.1.0,<2.0.0",                       # Socket.IO 消息编码
 ]
 
+# ── 命令行入口点（安装后可直接执行）─────────────────────────────────
 [project.scripts]
-nanobot = "nanobot.cli.entry:main"
-nanobot-desktop-tui = "nanobot.cli.desktop_tui:main"
+nanobot = "nanobot.cli.entry:main"                 # 主 CLI 入口
+nanobot-desktop-tui = "nanobot.cli.desktop_tui:main"  # 桌面 TUI 入口
 
+# ── 构建系统 ─────────────────────────────────────────────────────────
 [build-system]
-requires = ["hatchling", "filelock>=3.25.2", "loguru>=0.7.3,<1.0.0"]
-build-backend = "hatchling.build"
+requires = ["hatchling", "filelock>=3.25.2", "loguru>=0.7.3,<1.0.0"]  # 构建期依赖
+build-backend = "hatchling.build"                  # 使用 hatchling 作为构建后端
 
 [tool.hatch.metadata]
-allow-direct-references = true
+allow-direct-references = true                     # 允许依赖使用直接引用（URL / 路径）
 
-[tool.hatch.build.hooks.custom]
+[tool.hatch.build.hooks.custom]                    # 使用自定义构建钩子（见 hatch_build.py）
 
 [tool.hatch.build]
-include = [
-    "nanobot/**/*.py",
-    "nanobot/cli/assets/*.png",
-    "nanobot/update_contract.json",
-    "nanobot/webui/mcp_presets.json",
-    "nanobot/templates/**/*.md",
-    "nanobot/skills/**/*.md",
-    "nanobot/skills/**/*.sh",
-    "nanobot/channels/*/webui/**/*",
-    "nanobot/web/dist/**/*",
+include = [                                        # 打包时包含的文件
+    "nanobot/**/*.py",                             # 全部 Python 源码
+    "nanobot/cli/assets/*.png",                    # CLI 图像资源
+    "nanobot/update_contract.json",                # 更新契约
+    "nanobot/webui/mcp_presets.json",              # MCP 预设
+    "nanobot/templates/**/*.md",                   # 提示词模板
+    "nanobot/skills/**/*.md",                      # 技能 Markdown
+    "nanobot/skills/**/*.sh",                      # 技能脚本
+    "nanobot/channels/*/webui/**/*",               # 各渠道 WebUI 资源
+    "nanobot/web/dist/**/*",                       # WebUI 构建产物
 ]
 # nanobot/web/dist/ is produced by `cd webui && bun run build` and is
 # git-ignored. List it as an artifact so hatch ships it in both wheel and
 # sdist even though VCS does not track it.
+# nanobot/web/dist/ 由 `cd webui && bun run build` 生成且被 git 忽略；
+# 声明为 artifacts 后，即使 VCS 未跟踪，hatch 也会在 wheel 和 sdist 中带上它
 artifacts = [
     "nanobot/web/dist/**/*",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["nanobot"]
-exclude = ["nanobot/channels/*/tests/**"]
+packages = ["nanobot"]                             # wheel 只打包 nanobot 包
+exclude = ["nanobot/channels/*/tests/**"]          # 排除渠道测试
 
 [tool.hatch.build.targets.wheel.sources]
-"nanobot" = "nanobot"
+"nanobot" = "nanobot"                              # 源码目录映射（保持包名）
 
 [tool.hatch.build.targets.sdist]
-include = [
-    "docs/**/*.md",
-    "nanobot/",
-    "nanobot/web/dist/",
-    "hatch_build.py",
-    "README.md",
-    "LICENSE",
-    "THIRD_PARTY_NOTICES.md",
-    "pyproject.toml",
+include = [                                        # sdist 额外包含
+    "docs/**/*.md",                                # 文档
+    "nanobot/",                                    # 源码
+    "nanobot/web/dist/",                           # WebUI 产物
+    "hatch_build.py",                              # 自定义构建脚本
+    "README.md",                                   # 说明
+    "LICENSE",                                     # 许可证
+    "THIRD_PARTY_NOTICES.md",                      # 第三方声明
+    "pyproject.toml",                              # 本配置
 ]
-exclude = ["nanobot/channels/*/tests/**", "docs/plans/**", "docs/superpowers/**"]
+exclude = ["nanobot/channels/*/tests/**", "docs/plans/**", "docs/superpowers/**"]  # 排除测试与内部文档
 
+# ── 代码质量工具配置 ─────────────────────────────────────────────────
 [tool.ruff]
-line-length = 100
-target-version = "py311"
+line-length = 100                                  # 行宽上限 100
+target-version = "py311"                             # 目标 Python 版本
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W"]
-ignore = ["E501"]
+select = ["E", "F", "I", "N", "W"]                   # 启用：pep8 错误/未用导入/导入排序/命名/警告
+ignore = ["E501"]                                    # 忽略行宽硬性报错（交给格式化器）
 
 [tool.basedpyright]
-include = ["nanobot"]
-exclude = ["**/tests"]
-typeCheckingMode = "strict"
+include = ["nanobot"]                                # 只检查产品代码
+exclude = ["**/tests"]                               # 排除测试
+typeCheckingMode = "strict"                          # 严格类型检查
 pythonVersion = "3.11"
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
-testpaths = ["tests", "nanobot/channels"]
-pythonpath = ["tests"]
+asyncio_mode = "auto"                                # pytest-asyncio 自动识别 async 测试
+testpaths = ["tests", "nanobot/channels"]            # 默认测试目录
+pythonpath = ["tests"]                               # 把 tests 加入 sys.path
 
 [tool.coverage.run]
-source = ["nanobot"]
-omit = ["tests/*", "**/tests/*"]
+source = ["nanobot"]                                 # 统计覆盖率的产品代码
+omit = ["tests/*", "**/tests/*"]                     # 排除测试文件
 
 [tool.coverage.report]
-fail_under = 75
+fail_under = 75                                      # 覆盖率低于 75% 视为失败
 # Discovery of unexecuted source files also includes colocated channel tests.
 # Match run.omit so the application gate never counts test bodies as product code.
+# 未执行源文件的发现也包含同目录渠道测试；与 run.omit 保持一致，
+# 避免把测试代码算作产品代码
 omit = ["tests/*", "**/tests/*"]
-exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
+exclude_lines = [                                    # 以下行不计入覆盖率
+    "pragma: no cover",                              # 手动标记不覆盖
+    "def __repr__",                                  # 调试用 __repr__
+    "raise NotImplementedError",                    # 未实现占位
+    "if __name__ == .__main__.:",                    # 脚本入口
+    "if TYPE_CHECKING:",                             # 仅类型检查分支
 ]
